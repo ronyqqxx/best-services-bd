@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack --hostname 0.0.0.0 --port 3000",
+    "dev": "node scripts/free-port.mjs 3000 && next dev --turbopack --hostname 0.0.0.0 --port 3000",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
