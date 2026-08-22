@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  phone         String    @unique
+  name          String?
+  email         String?
+  role          String    @default("PROVIDER")
+  businessName  String?
+  district      String?
+  division      String?
+  bio           String?
+  avatarUrl     String?
+  planId        String?
+  plan          Plan?     @relation(fields: [planId], references: [id])
+  planExpiresAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  otps          OtpCode[]
+  listings      Listing[]
+  payments      Payment[]
+  ocrJobs       OcrJob[]
+  bulkJobs      BulkJob[]
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Plan {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  name           String
+  priceBdt       Int
+  listingLimit   Int
+  featuredLimit  Int
+  bulkLimit      Int
+  ocrPageLimit   Int
+  canBulkPublish Boolean
+  canOcr         Boolean
+  featuresJson   String    @default("[]")
+  highlight      Boolean   @default(false)
+  sortOrder      Int       @default(0)
+  users          User[]
+  payments       Payment[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  nameBn      String
+  icon        String
+  description String
+  listings    Listing[]
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  priceFrom   Int?
+  priceUnit   String?
+  phone       String?
+  district    String
+  division    String
+  featured    Boolean  @default(false)
+  status      String   @default("DRAFT")
+  imagesJson  String   @default("[]")
+  tagsJson    String   @default("[]")
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  ocrJobId    String?
+  views       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, featured])
+  @@index([categoryId])
+  @@index([district])
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  planId      String
+  plan        Plan      @relation(fields: [planId], references: [id])
+  amountBdt   Int
+  method      String
+  status      String    @default("PENDING")
+  providerRef String?
+  months      Int       @default(1)
+  createdAt   DateTime  @default(now())
+  paidAt      DateTime?
+}
+
+model OcrJob {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  filename      String
+  filePath      String
+  status        String    @default("QUEUED")
+  pageCount     Int       @default(0)
+  extractedText String    @default("")
+  parsedJson    String    @default("[]")
+  error         String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+}
+
+model BulkJob {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  source      String
+  status      String    @default("QUEUED")
+  total       Int       @default(0)
+  published   Int       @default(0)
+  failed      Int       @default(0)
+  logJson     String    @default("[]")
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  metaJson  String   @default("{}")
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,18 @@
+Title: Sofa shampooing
+Category: cleaning
+Price: 1800
+Unit: sofa
+District: Dhaka
+Division: Dhaka
+Phone: 01800000000
+Tags: sofa, home
+Description: 3-seater and chairs, same-week slots
+---
+Title: Trade license filing
+Category: legal
+Price: 3500
+Unit: filing
+District: Dhaka
+Division: Dhaka
+Phone: 01800000000
+Description: RJSC and city corporation paperwork support
