@@ -1,0 +1,9 @@
+{
+  "name": "RobloxMusicPlayer",
+  "tree": {
+    "$className": "DataModel",
+    "StarterGui": {
+      "$path": "src/StarterGui"
+    }
+  }
+}
